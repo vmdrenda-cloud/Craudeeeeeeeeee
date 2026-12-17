@@ -1,0 +1,530 @@
+<title>Quadro do projeto</title>
+<meta name="claude:search" content="Quadro kanban compartilhado em português para dois sócios que criam vídeos a partir de vídeos virais. Cada cartão guarda o link do vídeo modelo, a legenda, a capa do vídeo modelado ao lado da capa do vídeo refeito e o vídeo pronto para postar. Três colunas: A fazer, Fazendo, Feito, e uma aba com todos os vídeos prontos para postar. Tema claro e escuro.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: cabeçalho com progresso; três colunas de cartões; cada cartão mostra a capa do modelo ao lado da capa do vídeo refeito. */
+:root{
+  --bg:#ECEFEC; --surface:#FFFFFF; --surface2:#F4F7F5; --ink:#15201C; --muted:#5A6A63;
+  --line:#D3DBD6; --accent:#0E8A66; --accent-ink:#FFFFFF; --focus:#1F5FD6; --warn:#C8372D;
+  --c-todo:#476A92; --c-doing:#B9790A; --c-done:#0E8A66;
+  --shadow:0 1px 2px rgba(20,32,28,.08),0 4px 14px rgba(20,32,28,.06);
+  --font-head:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --font-body:"Inter","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C1311; --surface:#16201B; --surface2:#1B2721; --ink:#E7EFEA; --muted:#92A49A;
+    --line:#2A3932; --accent:#3CCB9B; --accent-ink:#06130E; --focus:#7FA8FF; --warn:#FF7F73;
+    --c-todo:#7FA3CC; --c-doing:#E0A93A; --c-done:#3CCB9B;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C1311; --surface:#16201B; --surface2:#1B2721; --ink:#E7EFEA; --muted:#92A49A;
+  --line:#2A3932; --accent:#3CCB9B; --accent-ink:#06130E; --focus:#7FA8FF; --warn:#FF7F73;
+  --c-todo:#7FA3CC; --c-doing:#E0A93A; --c-done:#3CCB9B;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:14px;line-height:1.45;
+  padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+
+.top{display:flex;flex-direction:column;gap:12px}
+.top h1{font-family:var(--font-head);font-size:clamp(26px,5vw,38px);line-height:1.05;margin:0;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:6px 0 0;max-width:62ch}
+.progress{display:flex;align-items:center;gap:14px}
+.bar{flex:1;height:10px;background:var(--surface);border:1px solid var(--line);border-radius:99px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%;transition:width .35s ease}
+.bar .d{background:var(--c-done)} .bar .g{background:var(--c-doing)}
+.ptxt{font:500 13px var(--font-head);white-space:nowrap;font-variant-numeric:tabular-nums}
+.status{min-height:18px;color:var(--muted);font-size:12px}
+.status.err{color:var(--warn)}
+
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.col{background:var(--surface2);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.col::before{content:"";height:4px;background:var(--cc)}
+.col[data-col="fazer"]{--cc:var(--c-todo)} .col[data-col="fazendo"]{--cc:var(--c-doing)} .col[data-col="feito"]{--cc:var(--c-done)}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 8px}
+.ch h2{font:600 15px var(--font-head);margin:0}
+.cnt{font:600 12px var(--font-head);min-width:24px;text-align:center;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--cc) 18%,transparent);color:var(--cc);font-variant-numeric:tabular-nums}
+.list{display:flex;flex-direction:column;gap:10px;padding:6px 10px 10px;min-height:84px;border-radius:10px;transition:background .15s}
+.list.over{background:color-mix(in srgb,var(--cc) 10%,transparent)}
+.empty{color:var(--muted);text-align:center;font-size:13px;padding:18px 8px;border:1.5px dashed var(--line);border-radius:10px}
+.ph{height:60px;border-radius:10px;border:2px dashed var(--cc);background:color-mix(in srgb,var(--cc) 8%,transparent)}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;box-shadow:var(--shadow);cursor:grab;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card:hover{border-color:color-mix(in srgb,var(--cc) 55%,var(--line))}
+.card.dragging{opacity:.4}
+.card.ro{cursor:default}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;justify-items:center;background:none;border:0;padding:0;cursor:pointer;width:100%}
+.pair .arrow{color:var(--muted);font:600 18px var(--font-head)}
+.fig{display:flex;flex-direction:column;gap:4px;align-items:center;width:100%;max-width:132px}
+.fig figcaption,.fig .cap{font:600 10.5px var(--font-head);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.thumb{width:100%;aspect-ratio:9/16;border-radius:8px;background:var(--surface2);border:1px solid var(--line);object-fit:cover;display:block;overflow:hidden}
+.thumb.none{display:grid;place-items:center;border:1.5px dashed var(--line);color:var(--muted);font-size:11px;text-align:center;padding:6px}
+.ctitle{font-weight:600;margin:0;overflow-wrap:anywhere;text-align:left;background:none;border:0;padding:0;cursor:pointer;width:100%;display:block}
+.cnote{color:var(--muted);font-size:12.5px;margin:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:600 11px var(--font-head);padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.chip.on{background:color-mix(in srgb,var(--c-done) 16%,transparent);border-color:transparent;color:var(--c-done)}
+.cfoot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cfoot a{color:var(--focus);font-weight:500;text-decoration:none;font-size:12.5px}
+.cfoot a:hover{text-decoration:underline}
+.mv{display:flex;gap:4px;flex:none}
+.mv button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);cursor:pointer;display:grid;place-items:center;line-height:1}
+.mv button:hover:not(:disabled){background:var(--cc);color:var(--accent-ink);border-color:var(--cc)}
+.mv button:disabled{opacity:.3;cursor:default}
+
+.add{padding:0 10px 12px}
+.addbtn{width:100%;text-align:left;background:transparent;border:1.5px dashed var(--line);border-radius:10px;padding:9px 12px;color:var(--muted);cursor:pointer;font-weight:500}
+.addbtn:hover{border-color:var(--cc);color:var(--ink)}
+.addform{display:flex;flex-direction:column;gap:8px}
+.addform input{width:100%;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--surface)}
+.addform .row{display:flex;gap:8px}
+.btn{border-radius:9px;border:1px solid var(--line);background:var(--surface);padding:8px 14px;cursor:pointer;font-weight:600}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
+.btn.danger.sure{background:var(--warn);color:#fff;border-color:var(--warn)}
+
+.scrim{position:fixed;inset:0;background:rgba(8,14,11,.55);display:grid;place-items:center;padding:16px;z-index:20}
+.scrim[hidden]{display:none}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:16px;width:min(620px,100%);max-height:calc(100% - 8px);overflow:auto;padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow)}
+.sheet h3{margin:0;font:600 18px var(--font-head)}
+.f{display:flex;flex-direction:column;gap:5px;min-width:0}
+.f label,.f .lbl{font:600 12px var(--font-head);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.f input,.f textarea{width:100%;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--surface2)}
+.f textarea{min-height:96px;resize:vertical}
+.inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.inline a{color:var(--focus);font-weight:500;font-size:13px}
+.media{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mbox{display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0}
+.mbox .thumb{max-width:150px}
+.vid{width:100%;max-width:200px;aspect-ratio:9/16;background:#000;border-radius:8px;display:block}
+.hint{color:var(--muted);font-size:12px;margin:0}
+.hint.err{color:var(--warn)}
+.acts{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.acts .r{display:flex;gap:8px}
+input[type=file]{display:none}
+
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:9px 14px;cursor:pointer;font:600 14px var(--font-head);color:var(--muted);display:flex;gap:8px;align-items:center;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tabs .cnt2{font:600 12px var(--font-head);min-width:22px;text-align:center;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--c-done) 18%,transparent);color:var(--c-done);font-variant-numeric:tabular-nums}
+.gal{display:flex;flex-direction:column;gap:12px}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;align-items:start}
+.gcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;min-width:0}
+.gvid{width:100%;aspect-ratio:9/16;border-radius:8px;background:#000;display:block;object-fit:cover}
+.gcard .thumb{max-height:none}
+.gname{font-weight:600;margin:0;overflow-wrap:anywhere}
+.gcap{margin:0;color:var(--muted);font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:7.5em;overflow:auto}
+.gbtns{display:flex;gap:6px;flex-wrap:wrap}
+@media (max-width:820px){
+  .board{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(88vw,360px);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px))}
+  .col{scroll-snap-align:start}
+}
+@media (max-width:520px){.media{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Quadro do projeto</h1>
+      <p class="sub">Um cartão por vídeo: link do modelo, legenda, a capa do modelo ao lado da capa do seu e o vídeo pronto para postar. Arraste entre as colunas ou use as setas.</p>
+    </div>
+    <div class="progress">
+      <div class="bar" role="img" aria-label="Progresso" id="bar"><i class="d" id="bd"></i><i class="g" id="bg"></i></div>
+      <div class="ptxt" id="ptxt">0 de 0 prontos</div>
+    </div>
+  </header>
+  <div class="status" id="status" role="status" aria-live="polite">Conectando ao quadro…</div>
+  <div class="tabs" role="tablist" aria-label="Visões do quadro">
+    <button type="button" role="tab" id="tabBoard" aria-selected="true">Quadro</button>
+    <button type="button" role="tab" id="tabDone" aria-selected="false">Prontos para postar <span class="cnt2" id="doneCount">0</span></button>
+  </div>
+  <main class="board" id="board"></main>
+  <section class="gal" id="gallery" hidden aria-label="Vídeos prontos para postar">
+    <p class="hint" id="galMsg" role="status">Todos os cartões da coluna Feito. Toque no vídeo para assistir, copie a legenda e baixe para postar.</p>
+    <div class="ggrid" id="galGrid"></div>
+  </section>
+</div>
+
+<div class="scrim" id="scrim" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="edTitle">
+    <h3 id="edTitle">Cartão do vídeo</h3>
+    <div class="f"><label for="edName">Título (só para vocês se acharem)</label><input id="edName" maxlength="120" placeholder="Ex.: Receita do bolo de caneca"></div>
+    <div class="f">
+      <label for="edLink">Link do vídeo modelo</label>
+      <div class="inline"><input id="edLink" maxlength="500" placeholder="https://…" style="flex:1;min-width:0"><a id="edOpen" href="#" target="_blank" rel="noopener noreferrer" hidden>Abrir ↗</a></div>
+    </div>
+    <div class="f">
+      <label for="edCap">Descrição / legenda</label>
+      <textarea id="edCap" maxlength="2200" placeholder="Legenda e hashtags do vídeo que vai ser postado"></textarea>
+      <div class="inline"><button class="btn sm" id="edCopy" type="button">Copiar legenda</button><span class="hint" id="copyMsg"></span></div>
+    </div>
+    <div class="media">
+      <div class="f mbox"><span class="lbl">Capa do vídeo modelo</span><div id="mbModel"></div></div>
+      <div class="f mbox"><span class="lbl">Capa do meu vídeo</span><div id="mbMine"></div></div>
+    </div>
+    <div class="f mbox"><span class="lbl">Vídeo pronto para postar</span><div id="mbVideo"></div></div>
+    <p class="hint" id="upMsg" role="status"></p>
+    <input type="file" id="fModel" accept="image/png,image/jpeg,image/webp,image/gif">
+    <input type="file" id="fMine" accept="image/png,image/jpeg,image/webp,image/gif">
+    <input type="file" id="fVideo" accept="video/mp4,video/webm">
+    <div class="acts">
+      <button class="btn danger" id="edDel" type="button">Excluir cartão</button>
+      <div class="r"><button class="btn" id="edCancel" type="button">Fechar</button><button class="btn pri" id="edSave" type="button">Salvar</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var COLS=[{id:"fazer",name:"A fazer"},{id:"fazendo",name:"Fazendo"},{id:"feito",name:"Feito"}];
+  var cards=[], db=null, assets=null, downloads=null, readOnly=false, dragging=false, dragId=null, editingId=null, busy=false;
+  var $=function(id){return document.getElementById(id)};
+  var board=$("board"), statusEl=$("status");
+  var lists={}, counts={};
+
+  function h(tag,attrs,kids){
+    var e=document.createElement(tag);
+    if(attrs)for(var k in attrs){
+      if(attrs[k]===null||attrs[k]===undefined) continue;
+      if(k==="class")e.className=attrs[k]; else if(k==="text")e.textContent=attrs[k];
+      else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),attrs[k]); else e.setAttribute(k,attrs[k]);
+    }
+    (kids||[]).forEach(function(c){ if(c) e.appendChild(c); });
+    return e;
+  }
+  function say(msg,err){ statusEl.textContent=msg||""; statusEl.className="status"+(err?" err":""); }
+  function blobUrl(id){ return "/_blob/"+id; }
+  function normLink(v){
+    v=(v||"").trim(); if(!v) return "";
+    if(/^https?:\/\//i.test(v)) return v.replace(/^http:\/\//i,"https://");
+    if(/^[a-z][a-z0-9+.-]*:/i.test(v)) return "";
+    return "https://"+v;
+  }
+  function hostOf(u){ try{ return new URL(u).hostname.replace(/^www\./,""); }catch(_){ return ""; } }
+  function cardName(c){ return c.title||hostOf(c.link)||"Vídeo sem nome"; }
+
+  /* ---------- colunas ---------- */
+  COLS.forEach(function(c){
+    var list=h("div",{class:"list","data-col":c.id});
+    var cnt=h("span",{class:"cnt",text:"0"});
+    var addWrap=h("div",{class:"add"});
+    var col=h("section",{class:"col","data-col":c.id,"aria-label":c.name},[h("div",{class:"ch"},[h("h2",{text:c.name}),cnt]),list,addWrap]);
+    lists[c.id]=list; counts[c.id]=cnt;
+    addWrap.appendChild(addBtn(addWrap,c.id));
+    wireDrop(list,c.id);
+    board.appendChild(col);
+  });
+  function addBtn(wrap,colId){ return h("button",{class:"addbtn",type:"button",text:"+ Novo vídeo",onclick:function(){openAdd(wrap,colId);}}); }
+  function openAdd(wrap,colId){
+    wrap.textContent="";
+    var inp=h("input",{type:"text",maxlength:"500",placeholder:"Cole o link do vídeo modelo","aria-label":"Link do vídeo modelo",id:"new-"+colId});
+    function close(){ wrap.textContent=""; wrap.appendChild(addBtn(wrap,colId)); }
+    function submit(){
+      var v=inp.value.trim(); if(!v){ close(); return; }
+      var link=normLink(v);
+      createCard(colId,link?{link:link,title:""}:{link:"",title:v}); inp.value=""; close();
+    }
+    inp.addEventListener("keydown",function(e){ if(e.key==="Enter"){e.preventDefault();submit();} if(e.key==="Escape")close(); });
+    wrap.appendChild(h("div",{class:"addform"},[inp,h("div",{class:"row"},[
+      h("button",{class:"btn pri",type:"button",text:"Adicionar",onclick:submit}),
+      h("button",{class:"btn",type:"button",text:"Cancelar",onclick:close})])]));
+    inp.focus();
+  }
+
+  /* ---------- renderização ---------- */
+  function sorted(colId){ return cards.filter(function(c){return c.col===colId}).sort(function(a,b){return a.order-b.order}); }
+  function render(){
+    if(dragging) return;
+    COLS.forEach(function(c,ci){
+      var arr=sorted(c.id), list=lists[c.id];
+      list.textContent=""; counts[c.id].textContent=String(arr.length);
+      if(!arr.length) list.appendChild(h("div",{class:"empty",text:readOnly?"Nada por aqui.":"Nenhum vídeo aqui. Crie um novo ou arraste um cartão."}));
+      arr.forEach(function(card){ list.appendChild(cardEl(card,ci)); });
+    });
+    var total=cards.length, done=cards.filter(function(c){return c.col==="feito"}).length, doing=cards.filter(function(c){return c.col==="fazendo"}).length;
+    $("bd").style.width=total?(done/total*100)+"%":"0";
+    $("bg").style.width=total?(doing/total*100)+"%":"0";
+    $("ptxt").textContent=done+" de "+total+" prontos";
+    $("bar").setAttribute("aria-label",done+" de "+total+" vídeos prontos, "+doing+" em andamento");
+    renderGallery();
+  }
+  function fig(label,id,alt){
+    var inner=id?h("img",{class:"thumb",src:blobUrl(id),alt:alt,loading:"lazy",draggable:"false"}):h("div",{class:"thumb none",text:"Sem capa"});
+    return h("div",{class:"fig"},[inner,h("span",{class:"cap",text:label})]);
+  }
+  function cardEl(c,ci){
+    var kids=[];
+    kids.push(h("button",{class:"pair",type:"button","aria-label":"Abrir cartão "+cardName(c),onclick:function(){openEditor(c.id)}},[
+      fig("Modelo",c.coverModel,"Capa do vídeo modelo"),h("span",{class:"arrow","aria-hidden":"true",text:"→"}),fig("Meu",c.coverMine,"Capa do meu vídeo")]));
+    kids.push(h("button",{class:"ctitle",type:"button",text:cardName(c),onclick:function(){openEditor(c.id)}}));
+    if(c.caption) kids.push(h("p",{class:"cnote",text:c.caption}));
+    kids.push(h("div",{class:"chips"},[
+      h("span",{class:"chip"+(c.link?" on":""),text:(c.link?"✓ ":"")+"Link"}),
+      h("span",{class:"chip"+(c.caption?" on":""),text:(c.caption?"✓ ":"")+"Legenda"}),
+      h("span",{class:"chip"+(c.video?" on":""),text:(c.video?"✓ ":"")+"Vídeo pronto"})]));
+    var foot=[c.link?h("a",{href:c.link,target:"_blank",rel:"noopener noreferrer",text:"Ver modelo ↗"}):h("span")];
+    if(!readOnly){
+      foot.push(h("div",{class:"mv"},[
+        h("button",{type:"button","aria-label":"Mover para a coluna anterior",text:"←",disabled:ci===0?"":null,onclick:function(){moveTo(c,ci-1)}}),
+        h("button",{type:"button","aria-label":"Mover para a próxima coluna",text:"→",disabled:ci===COLS.length-1?"":null,onclick:function(){moveTo(c,ci+1)}})]));
+    }
+    kids.push(h("div",{class:"cfoot"},foot));
+    var el=h("article",{class:"card"+(readOnly?" ro":""),"data-id":c.id},kids);
+    el.style.setProperty("--cc","var(--c-"+({fazer:"todo",fazendo:"doing",feito:"done"})[c.col]+")");
+    if(!readOnly){
+      el.draggable=true;
+      el.addEventListener("dragstart",function(e){
+        dragging=true; dragId=c.id; el.classList.add("dragging");
+        try{e.dataTransfer.setData("text/plain",c.id);e.dataTransfer.effectAllowed="move";}catch(_){}
+      });
+      el.addEventListener("dragend",function(){ dragging=false; dragId=null; clearPh(); render(); });
+    }
+    return el;
+  }
+
+  /* ---------- arrastar e soltar ---------- */
+  var ph=h("div",{class:"ph"});
+  function clearPh(){ if(ph.parentNode) ph.parentNode.removeChild(ph); Object.keys(lists).forEach(function(k){lists[k].classList.remove("over")}); }
+  function indexAt(list,y){
+    var els=[].slice.call(list.querySelectorAll(".card:not(.dragging)"));
+    for(var i=0;i<els.length;i++){ var r=els[i].getBoundingClientRect(); if(y<r.top+r.height/2) return {i:i,before:els[i]}; }
+    return {i:els.length,before:null};
+  }
+  function wireDrop(list,colId){
+    list.addEventListener("dragover",function(e){
+      if(!dragId) return; e.preventDefault(); list.classList.add("over");
+      var pos=indexAt(list,e.clientY), emp=list.querySelector(".empty"); if(emp) emp.style.display="none";
+      if(pos.before) list.insertBefore(ph,pos.before); else list.appendChild(ph);
+    });
+    list.addEventListener("dragleave",function(e){ if(!list.contains(e.relatedTarget)){ list.classList.remove("over"); if(ph.parentNode===list) list.removeChild(ph); var emp=list.querySelector(".empty"); if(emp) emp.style.display=""; } });
+    list.addEventListener("drop",function(e){
+      if(!dragId) return; e.preventDefault();
+      var id=dragId, pos=indexAt(list,e.clientY);
+      var arr=sorted(colId).filter(function(c){return c.id!==id});
+      var prev=arr[pos.i-1], next=arr[pos.i], order;
+      if(prev&&next) order=(prev.order+next.order)/2; else if(prev) order=prev.order+1000; else if(next) order=next.order-1000; else order=Date.now();
+      clearPh(); dragging=false; dragId=null;
+      var card=cards.find(function(c){return c.id===id}); if(card){ card.col=colId; card.order=order; }
+      render(); save(id,{col:colId,order:order});
+    });
+  }
+
+  /* ---------- gravação ---------- */
+  function save(id,patch){
+    if(!db||readOnly) return Promise.resolve();
+    return db.doc("cards/"+id).update(patch).catch(function(){ say("Não consegui salvar essa mudança. Tente de novo.",true); throw 0; }).catch(function(){});
+  }
+  function createCard(colId,base){
+    if(!db||readOnly) return;
+    var arr=sorted(colId), last=arr.length?arr[arr.length-1].order:0;
+    db.collection("cards").add({title:base.title||"",link:base.link||"",caption:"",col:colId,coverModel:"",coverMine:"",video:"",videoExt:"",order:Math.max(Date.now(),last+1000)})
+      .catch(function(){ say("Não consegui criar o cartão. Tente de novo.",true); });
+  }
+  function moveTo(c,ci){
+    var colId=COLS[ci].id, arr=sorted(colId), last=arr.length?arr[arr.length-1].order:0, order=Math.max(Date.now(),last+1000);
+    c.col=colId; c.order=order; render(); save(c.id,{col:colId,order:order});
+  }
+
+  /* ---------- editor ---------- */
+  var delArmed=false;
+  function cur(){ return cards.find(function(x){return x.id===editingId}); }
+  function upNote(msg,err){ $("upMsg").textContent=msg||""; $("upMsg").className="hint"+(err?" err":""); }
+  function canUpload(){ return !!assets && !readOnly; }
+  function pickBtn(text,input){ return h("button",{class:"btn sm",type:"button",text:text,disabled:(busy||!canUpload())?"":null,onclick:function(){ input.click(); }}); }
+  function renderMedia(){
+    var c=cur(); if(!c) return;
+    var m=$("mbModel"), n=$("mbMine"), v=$("mbVideo");
+    [m,n,v].forEach(function(x){ x.textContent=""; });
+    function cover(box,id,input,alt,extra){
+      box.appendChild(id?h("img",{class:"thumb",src:blobUrl(id),alt:alt}):h("div",{class:"thumb none",text:"Sem capa"}));
+      box.appendChild(h("div",{class:"inline"},[pickBtn(id?"Trocar imagem":"Enviar imagem",input)].concat(extra||[])));
+    }
+    cover(m,c.coverModel,$("fModel"),"Capa do vídeo modelo");
+    cover(n,c.coverMine,$("fMine"),"Capa do meu vídeo",c.video?[h("button",{class:"btn sm",type:"button",text:"Pegar do vídeo pronto",disabled:(busy||!canUpload())?"":null,onclick:frameFromVideo})]:[]);
+    if(c.video){
+      v.appendChild(h("video",{class:"vid",src:blobUrl(c.video),controls:"",preload:"metadata",playsinline:""}));
+      v.appendChild(h("div",{class:"inline"},[
+        pickBtn("Trocar vídeo",$("fVideo")),
+        h("button",{class:"btn sm pri",type:"button",text:"Baixar vídeo",disabled:downloads?null:"",onclick:function(){ downloadVideo(); }})]));
+    } else {
+      v.appendChild(h("div",{class:"inline"},[pickBtn("Enviar vídeo pronto",$("fVideo"))]));
+      v.appendChild(h("p",{class:"hint",text:"MP4 ou WebM, até 32 MB."}));
+    }
+    if(!canUpload()) v.appendChild(h("p",{class:"hint",text:readOnly?"Você só pode ver este cartão.":"Só quem tem acesso de editor envia imagens e vídeo."}));
+  }
+  function openEditor(id){
+    var c=cards.find(function(x){return x.id===id}); if(!c) return;
+    editingId=id; delArmed=false; upNote("");
+    $("edName").value=c.title; $("edLink").value=c.link; $("edCap").value=c.caption; $("copyMsg").textContent="";
+    syncOpen();
+    ["edName","edLink","edCap","edSave","edDel"].forEach(function(k){ $(k).disabled=readOnly; });
+    $("edDel").textContent="Excluir cartão"; $("edDel").className="btn danger";
+    renderMedia(); $("scrim").hidden=false; $("edName").focus();
+  }
+  function syncOpen(){ var l=normLink($("edLink").value); var a=$("edOpen"); if(l){ a.href=l; a.hidden=false; } else a.hidden=true; }
+  $("edLink").addEventListener("input",syncOpen);
+  function closeEditor(){ $("scrim").hidden=true; editingId=null; }
+  $("edCancel").addEventListener("click",closeEditor);
+  $("scrim").addEventListener("click",function(e){ if(e.target===$("scrim")) closeEditor(); });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&!$("scrim").hidden) closeEditor(); });
+  $("edSave").addEventListener("click",function(){
+    var id=editingId; if(!id) return;
+    var patch={title:$("edName").value.trim(),link:normLink($("edLink").value),caption:$("edCap").value.trim()};
+    closeEditor(); save(id,patch);
+  });
+  $("edDel").addEventListener("click",function(){
+    if(!delArmed){ delArmed=true; $("edDel").textContent="Confirmar exclusão"; $("edDel").className="btn danger sure"; return; }
+    var id=editingId; closeEditor();
+    if(db&&!readOnly) db.doc("cards/"+id).delete().catch(function(){ say("Não consegui excluir o cartão.",true); });
+  });
+  $("edCopy").addEventListener("click",function(){
+    var t=$("edCap").value, msg=$("copyMsg");
+    function fallback(){ $("edCap").focus(); $("edCap").select(); msg.textContent="Selecionei o texto. Copie com Ctrl+C."; }
+    if(!t){ msg.textContent="Escreva a legenda primeiro."; return; }
+    try{ navigator.clipboard.writeText(t).then(function(){ msg.textContent="Legenda copiada."; },fallback); }catch(_){ fallback(); }
+  });
+
+  /* ---------- envio de arquivos ---------- */
+  var OKIMG=["image/png","image/jpeg","image/webp","image/gif"], OKVID=["video/mp4","video/webm"];
+  function errText(e){
+    var c=e&&e.code;
+    if(c==="too_large") return "O arquivo passa do limite (32 MB). Exporte o vídeo em menor tamanho.";
+    if(c==="unsupported_type") return "Esse formato não é aceito. Use PNG, JPG ou WebP nas capas e MP4 ou WebM no vídeo.";
+    if(c==="quota_or_state") return "O espaço do quadro acabou. Exclua cartões antigos ou avise para liberar mais.";
+    if(c==="rate_limited") return "Muitos envios seguidos. Espere um pouco e tente de novo.";
+    return "Não consegui enviar o arquivo. Tente de novo.";
+  }
+  async function doUpload(blob,type,field,extra){
+    var id=editingId; if(!id||!assets) return;
+    busy=true; renderMedia(); upNote("Enviando…");
+    try{
+      var r=await assets.upload(blob,{type:type});
+      var patch={}; patch[field]=r.id; if(extra) for(var k in extra) patch[k]=extra[k];
+      await db.doc("cards/"+id).update(patch);
+      upNote("Enviado.");
+    }catch(e){ upNote(errText(e),true); }
+    busy=false; renderMedia();
+  }
+  function wireFile(inputId,field,ok,isVideo){
+    $(inputId).addEventListener("change",function(){
+      var f=this.files&&this.files[0]; this.value=""; if(!f) return;
+      var t=f.type;
+      if(ok.indexOf(t)<0){ upNote(isVideo?"Use um vídeo MP4 ou WebM.":"Use uma imagem PNG, JPG, WebP ou GIF.",true); return; }
+      doUpload(f,t,field,isVideo?{videoExt:t==="video/webm"?"webm":"mp4"}:null);
+    });
+  }
+  wireFile("fModel","coverModel",OKIMG,false); wireFile("fMine","coverMine",OKIMG,false); wireFile("fVideo","video",OKVID,true);
+
+  function frameFromVideo(){
+    var c=cur(); if(!c||!c.video||busy) return;
+    busy=true; renderMedia(); upNote("Pegando um quadro do vídeo…");
+    var v=document.createElement("video"); v.muted=true; v.preload="auto"; v.playsInline=true; v.src=blobUrl(c.video);
+    var finished=false;
+    function fail(){ if(finished) return; finished=true; busy=false; renderMedia(); upNote("Não consegui ler o vídeo para tirar a capa. Envie uma imagem.",true); }
+    v.addEventListener("error",fail);
+    v.addEventListener("loadedmetadata",function(){ try{ v.currentTime=Math.min(1,(v.duration||2)/2); }catch(_){ fail(); } });
+    v.addEventListener("seeked",function(){
+      if(finished) return;
+      try{
+        var w=v.videoWidth,hh=v.videoHeight; if(!w||!hh){ fail(); return; }
+        var s=Math.min(1,720/Math.max(w,hh)), cv=document.createElement("canvas"); cv.width=Math.round(w*s); cv.height=Math.round(hh*s);
+        cv.getContext("2d").drawImage(v,0,0,cv.width,cv.height);
+        cv.toBlob(function(b){
+          if(!b){ fail(); return; }
+          finished=true; busy=false; doUpload(b,"image/jpeg","coverMine");
+        },"image/jpeg",0.88);
+      }catch(_){ fail(); }
+    });
+  }
+  async function downloadVideo(c,note){
+    c=c||cur(); note=note||upNote; if(!c||!c.video||!downloads) return;
+    note("Preparando o download…");
+    try{
+      var res=await fetch(blobUrl(c.video)); if(!res.ok) throw 0;
+      var b=await res.blob();
+      var base=(cardName(c)).replace(/[^A-Za-z0-9À-ÿ _-]+/g,"").trim().replace(/\s+/g,"-").slice(0,60)||"video";
+      await downloads.save({filename:base+"."+(c.videoExt==="webm"?"webm":"mp4"),data:b});
+      note("Download iniciado.");
+    }catch(e){
+      note(e&&e.code==="declined"?"Download cancelado.":"Não consegui baixar o vídeo agora. Tente de novo.",true);
+    }
+  }
+
+  /* ---------- aba: prontos para postar ---------- */
+  var galKey="";
+  function galNote(m){ $("galMsg").textContent=m; }
+  function setTab(name){
+    var g=name==="done";
+    $("board").hidden=g; $("gallery").hidden=!g;
+    $("tabBoard").setAttribute("aria-selected",String(!g)); $("tabDone").setAttribute("aria-selected",String(g));
+    galKey=""; if(g) renderGallery();
+  }
+  $("tabBoard").addEventListener("click",function(){ setTab("board"); });
+  $("tabDone").addEventListener("click",function(){ setTab("done"); });
+  function copyText(t,note){
+    function fb(){ note("Não consegui copiar. Abra o cartão e copie de lá."); }
+    if(!t){ note("Esse cartão ainda não tem legenda."); return; }
+    try{ navigator.clipboard.writeText(t).then(function(){ note("Legenda copiada."); },fb); }catch(_){ fb(); }
+  }
+  function renderGallery(){
+    var arr=sorted("feito");
+    $("doneCount").textContent=String(arr.length);
+    if($("gallery").hidden) return;
+    var key=JSON.stringify(arr.map(function(c){return [c.id,c.title,c.link,c.caption,c.coverMine,c.video,c.videoExt,c.order];}));
+    if(key===galKey) return; galKey=key;
+    var grid=$("galGrid"); grid.textContent="";
+    if(!arr.length){ grid.appendChild(h("div",{class:"empty",text:"Nenhum vídeo na coluna Feito ainda. Quando você mover um cartão para lá, ele aparece aqui."})); return; }
+    arr.forEach(function(c){
+      var media;
+      if(c.video) media=h("video",{class:"gvid",src:blobUrl(c.video),poster:c.coverMine?blobUrl(c.coverMine):null,controls:"",preload:"none",playsinline:""});
+      else if(c.coverMine) media=h("img",{class:"thumb",src:blobUrl(c.coverMine),alt:"Capa do meu vídeo"});
+      else media=h("div",{class:"thumb none",text:"Sem capa"});
+      var kids=[media,h("p",{class:"gname",text:cardName(c)})];
+      if(!c.video) kids.push(h("p",{class:"hint",text:"Ainda sem vídeo pronto enviado neste cartão."}));
+      if(c.caption) kids.push(h("p",{class:"gcap",text:c.caption}));
+      kids.push(h("div",{class:"gbtns"},[
+        h("button",{class:"btn sm",type:"button",text:"Copiar legenda",onclick:function(){ copyText(c.caption,galNote); }}),
+        c.video?h("button",{class:"btn sm pri",type:"button",text:"Baixar vídeo",disabled:downloads?null:"",onclick:function(){ downloadVideo(c,galNote); }}):null,
+        h("button",{class:"btn sm",type:"button",text:"Abrir cartão",onclick:function(){ openEditor(c.id); }})]));
+      grid.appendChild(h("article",{class:"gcard"},kids));
+    });
+  }
+
+  /* ---------- conexão ---------- */
+  render();
+  var loadTimer=setTimeout(function(){ say("Ainda não consegui ler o quadro. Os cartões podem estar desatualizados.",true); },10000);
+  (async function start(){
+    var user=null;
+    try{ user=await window.claude.use("user"); }catch(_){}
+    try{ db=await window.claude.use("db"); }catch(_){ db=null; }
+    try{ assets=await window.claude.use("assets"); }catch(_){ assets=null; }
+    try{ downloads=await window.claude.use("downloads"); }catch(_){ downloads=null; }
+    if(!db){ clearTimeout(loadTimer); readOnly=true; say("Não foi possível conectar ao quadro agora. Entre na sua conta do Claude e abra o link de novo.",true); render(); return; }
+    try{ if(user && (await user.can("data.write"))===false) readOnly=true; }catch(_){}
+    if(readOnly){ board.querySelectorAll(".add").forEach(function(n){ n.hidden=true; }); }
+    db.collection("cards").onSnapshot(function(snap){
+      cards=snap.docs.map(function(d){
+        var x=d.data()||{}, s=function(k){return typeof x[k]==="string"?x[k]:""};
+        return {id:d.id,title:s("title"),link:s("link"),caption:s("caption"),
+          col:COLS.some(function(c){return c.id===x.col})?x.col:"fazer",
+          coverModel:s("coverModel"),coverMine:s("coverMine"),video:s("video"),videoExt:s("videoExt"),
+          order:typeof x.order==="number"?x.order:0};
+      });
+      if(!snap.metadata.fromCache){ clearTimeout(loadTimer); say(readOnly?"Você pode ver o quadro, mas não editar. Peça acesso de colaborador.":""); }
+      render(); if(editingId) renderMedia();
+    },function(){ clearTimeout(loadTimer); say("A conexão com o quadro caiu. Recarregue a página para continuar.",true); });
+  })();
+})();
+</script>
